@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuaca</title>
+    <style>
+        
+        :root {
+            --color-blue: #4a90e2; 
+            --color-green: #50e3c2; 
+            --color-white: #ffffff;
+            --color-text: #333333;
+            --color-shadow: rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%); 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--color-text);
+        }
+
+        #weather-app {
+            width: 380px;
+            padding: 30px;
+            background: linear-gradient(180deg, var(--color-white) 0%, #f0f8ff 100%); 
+            border-radius: 20px;
+            box-shadow: 0 15px 30px var(--color-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(5px); 
+            transition: transform 0.3s ease;
+        }
+
+        #weather-app:hover {
+            transform: translateY(-5px); 
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 8px;
+            padding: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-group label {
+            font-weight: 600;
+            margin-right: 10px;
+            color: var(--color-blue);
+            white-space: nowrap; 
+        }
+
+        .input-group input[type="text"] {
+            flex-grow: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            background-color: transparent;
+            font-size: 16px;
+            outline: none;
+        }
+        
+        
+        .input-group button {
+            padding: 10px 18px;
+            background: linear-gradient(45deg, var(--color-green) 0%, var(--color-blue) 100%);
+            color: var(--color-white);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 8px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .input-group button:hover {
+            opacity: 0.9;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.5);
+        }
+
+        h3 {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: var(--color-blue);
+            border-bottom: 2px solid var(--color-green);
+            padding-bottom: 5px;
+            margin-top: 20px;
+            margin-bottom: 15px;
+        }
+
+        .weather-info, .location-info, .coordinates-info {
+            line-height: 2.5; 
+            font-size: 15px;
+        }
+
+        .weather-info span, .location-info span, .coordinates-info span {
+            font-weight: 600; 
+            color: #1c7ed6; 
+            float: right;
+            padding-right: 5px;
+        }
+
+        .unit {
+            font-weight: normal;
+            color: var(--color-text);
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div id="weather-app">
+        
+        <div class="input-group">
+            <label for="location-input">Lokasi:</label>
+            <input type="text" id="location-input" placeholder="Yogyakarta">
+            <button id="set-location">Set</button> 
+        </div>
+
+        <h3>Cuaca</h3>
+        <div class="weather-info">
+            Suhu Celcius = <span id="temp-c">...</span><span class="unit">°C</span><br>
+            Suhu Fahrenheit = <span id="temp-f">...</span><span class="unit">°F</span><br>
+            Kelembapan = <span id="humidity">...</span><span class="unit">%</span>
+        </div>
+
+        <h3>Lokasi</h3>
+        <div class="location-info">
+            Negara = <span id="country">...</span><br>
+            Provinsi/Region = <span id="region">...</span><br>
+            Kecamatan/Kota = <span id="city">...</span>
+        </div>
+
+        <h3>Koordinat</h3>
+        <div class="coordinates-info">
+            Latitude = <span id="lat">...</span><br>
+            Longitude = <span id="lon">...</span>
+        </div>
+
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <script>
+        function fetchWeather(location) {
+            const apiKey = "71ef3613a8aa4ce2a9165551250710"; 
+            const urlapi = `http://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${location}&aqi=no`;
+
+            
+            $('.weather-info span, .location-info span, .coordinates-info span');
+
+            $.ajax({
+                url: urlapi,
+                method: "GET",
+                success: function(data) {
+                    console.log(data);
+                    
+                    
+                    $('#temp-c').text(data.current.temp_c);
+                    $('#temp-f').text(data.current.temp_f);
+                    $('#humidity').text(data.current.humidity);
+                    
+                    $('#city').text(data.location.name);
+                    $('#region').text(data.location.region);
+                    $('#country').text(data.location.country);
+
+                    $('#lat').text(data.location.lat);
+                    $('#lon').text(data.location.lon);
+                    
+                },
+                error: function(xhr, status, error) {
+                    console.error("Gagal mengambil data cuaca:", status, error);
+                    alert("Gagal mengambil data cuaca. Pastikan lokasi valid dan API Key benar.");
+                    $('.weather-info span, .location-info span, .coordinates-info span').text('N/A');
+                },
+            });
+        }
+        
+        
+        $(document).ready(function() {
+            fetchWeather('Yogyakarta');
+        });
+
+        
+        $('#set-location').click(function() {
+            const newLocation = $('#location-input').val();
+            if (newLocation) {
+                fetchWeather(newLocation);
+            } else {
+                alert("Mohon masukkan nama lokasi.");
+            }
+        });
+
+        
+        $('#location-input').on('keypress', function(e) {
+            if (e.which == 13) { 
+                $('#set-location').click();
+            }
+        });
+    </script>
+</body>
+</html>
